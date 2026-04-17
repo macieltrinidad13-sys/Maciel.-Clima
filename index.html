@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Weather App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --neon-pink: #ff007f;
+            --dark-pink: #2d0016;
+            --bg-dark: #0a0005;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, var(--dark-pink) 0%, var(--bg-dark) 100%);
+        }
+
+        .weather-card {
+            background: rgba(20, 0, 10, 0.8);
+            backdrop-filter: blur(15px);
+            border: 2px solid var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.3);
+            border-radius: 25px;
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .btn-close-custom {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: var(--neon-pink);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            background: none;
+            border: none;
+        }
+
+        .btn-close-custom:hover {
+            transform: rotate(90deg);
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .font-tech {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .search-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 0, 127, 0.4);
+            color: white;
+            border-radius: 15px;
+            padding: 12px 20px;
+            transition: 0.3s;
+        }
+
+        .search-box:focus {
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px var(--neon-pink);
+            color: white;
+        }
+
+        .weather-icon {
+            font-size: 6rem;
+            color: white;
+            filter: drop-shadow(0 0 15px var(--neon-pink));
+            margin: 1rem 0;
+        }
+
+        .temp-display {
+            font-size: 5rem;
+            font-weight: 700;
+            text-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        .data-card {
+            background: rgba(255, 0, 127, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid rgba(255, 0, 127, 0.2);
+        }
+
+        .neon-text {
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container d-flex justify-content-center">
+        <div class="weather-card" id="mainApp">
+            <button class="btn-close-custom" onclick="closeApp()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+            <div class="mb-4">
+                <h4 class="font-tech neon-text mb-3 text-center">WEATHER_OS</h4>
+                <input type="text" id="cityInput" class="form-control search-box" placeholder="Buscar ciudad (Enter)..." autocomplete="off">
+            </div>
+
+            <div id="weatherDisplay" class="text-center">
+                <p class="text-muted">Introduce una ciudad para sincronizar datos...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = 'TU_API_KEY_AQUÍ'; // Debes obtener una key de OpenWeatherMap
+        const cityInput = document.getElementById('cityInput');
+        const display = document.getElementById('weatherDisplay');
+
+        // Escuchar tecla ENTER
+        cityInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                getWeather(cityInput.value);
+            }
+        });
+
+        async function getWeather(city) {
+            if (!city) return;
+
+            // Simulación de carga
+            display.innerHTML = `<div class="spinner-border text-danger" role="status"></div>`;
+
+            try {
+                // NOTA: Para producción real, usa tu API Key de OpenWeatherMap
+                const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}&lang=es`);
+                const data = await response.json();
+
+                if (data.cod === "404") {
+                    display.innerHTML = `<p class="text-danger mt-3 font-tech">ERROR: CIUDAD_NO_ENCONTRADA</p>`;
+                    return;
+                }
+
+                renderWeather(data);
+            } catch (error) {
+                // Mockup de datos para visualización si no tienes API Key aún
+                renderMockData(city);
+            }
+        }
+
+        function renderWeather(data) {
+            display.innerHTML = `
+                <h2 class="font-tech mt-2">${data.name.toUpperCase()}</h2>
+                <div class="weather-icon">
+                    <i class="bi ${getIcon(data.weather[0].main)}"></i>
+                </div>
+                <div class="temp-display font-tech">${Math.round(data.main.temp)}°C</div>
+                <p class="text-uppercase tracking-widest mb-4">${data.weather[0].description}</p>
+                
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="data-card">
+                            <i class="bi bi-droplets neon-text"></i>
+                            <div class="small text-muted">HUMEDAD</div>
+                            <div class="fw-bold">${data.main.humidity}%</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="data-card">
+                            <i class="bi bi-wind neon-text"></i>
+                            <div class="small text-muted">VIENTO</div>
+                            <div class="fw-bold">${data.wind.speed} km/h</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMockData(city) {
+            // Esta función es solo para que veas el diseño si no tienes la API Key configurada
+            display.innerHTML = `
+                <h2 class="font-tech mt-2">${city.toUpperCase()}</h2>
+                <div class="weather-icon"><i class="bi bi-cloud-lightning-rain"></i></div>
+                <div class="temp-display font-tech">24°C</div>
+                <p class="text-uppercase tracking-widest mb-4 neon-text">Tormenta Eléctrica</p>
+                <div class="row g-3">
+                    <div class="col-6"><div class="data-card"><i class="bi bi-droplets neon-text"></i><div class="small text-muted">HUMEDAD</div><div class="fw-bold">85%</div></div></div>
+                    <div class="col-6"><div class="data-card"><i class="bi bi-wind neon-text"></i><div class="small text-muted">VIENTO</div><div class="fw-bold">12 km/h</div></div></div>
+                </div>
+            `;
+        }
+
+        function getIcon(condition) {
+            const icons = {
+                'Clear': 'bi-sun',
+                'Clouds': 'bi-cloud',
+                'Rain': 'bi-cloud-rain',
+                'Snow': 'bi-snow',
+                'Thunderstorm': 'bi-lightning-charge'
+            };
+            return icons[condition] || 'bi-cloud';
+        }
+
+        function closeApp() {
+            const app = document.getElementById('mainApp');
+            app.style.transform = 'scale(0)';
+            app.style.opacity = '0';
+            setTimeout(() => {
+                alert("Terminal cerrada. Recarga para reiniciar.");
+            }, 400);
+        }
+    </script>
+</body>
+</html>
